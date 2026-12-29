@@ -9,9 +9,10 @@ const file = path.resolve('dist/index.html')
 const template = await readFile(file, 'utf8')
 if (!template.includes('<!--app-->')) throw new Error('dist/index.html has no <!--app--> marker')
 
-// Link previews need absolute addresses. Set SITE_URL, or let Vercel provide its production domain.
+// Link previews need absolute addresses. Set SITE_URL, or let Netlify or Vercel provide the production address.
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL
-const site = (process.env.SITE_URL ?? (vercel ? `https://${vercel}` : '')).replace(/\/$/, '')
+const hosted = process.env.NETLIFY ? process.env.URL : vercel && `https://${vercel}`
+const site = (process.env.SITE_URL ?? hosted ?? '').replace(/\/$/, '')
 const siteTags = site
   ? [
       `<link rel="canonical" href="${site}/" />`,

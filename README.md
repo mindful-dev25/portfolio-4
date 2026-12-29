@@ -31,9 +31,12 @@ After changing a scene, run `npm run stills` and build again.
 
 ## Publish it
 
-Any static host works: publish `dist`. `vercel.json` is ready for Vercel. Set
-`SITE_URL` (for example `https://example.com`) so link previews get an image.
-Vercel supplies its own production domain when `SITE_URL` is missing.
+Netlify builds and publishes `main` using `netlify.toml`. `vercel.json` does the
+same for Vercel. On any other static host, run the build and publish `dist`,
+never the project folder itself.
+
+Link previews need the site's full address. Netlify and Vercel supply it. Set
+`SITE_URL` (for example `https://example.com`) to use a different one.
 
 The public resume is `public/victor-thomas-resume.pdf`. It has no phone number,
 including in hidden link data. Check any replacement the same way.
