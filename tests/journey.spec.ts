@@ -54,3 +54,25 @@ test('the page survives the 3D failing to download', async ({ page }) => {
   await expect(page.locator('h1')).toBeVisible()
   await expect(page.locator('#surefront h2')).toHaveCount(1)
 })
+
+test('the header follows the visitor and struck-out numbers animate in', async ({ page, isMobile }) => {
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 15_000 })
+  const metric = page.locator('#selfbook .metric')
+  await expect(metric).toHaveAttribute('data-seen', 'false')
+  await metric.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(metric).toHaveAttribute('data-seen', 'true')
+  await expect(page.locator('.bar')).toHaveAttribute('data-tone', 'night')
+  if (!isMobile) await expect(page.locator('.bar-nav [aria-current]')).toHaveText('Selfbook')
+})
+
+test('stills load only when the 3D is off', async ({ page }) => {
+  const stills: string[] = []
+  page.on('request', (r) => r.url().includes('/stills/') && stills.push(r.url()))
+  await page.goto('/')
+  await page.waitForTimeout(800)
+  expect(stills).toEqual([])
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect.poll(() => stills.length).toBeGreaterThan(0)
+})

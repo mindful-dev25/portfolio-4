@@ -1,21 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Scenery } from './Scenery'
-import { companies, education, person, skills, type Company } from './content'
+import { companies, education, person, skills, type Company, type StopId } from './content'
+import { useCurrentStop } from './useCurrentStop'
+
+const TONES: Record<StopId, string> = {
+  top: 'day',
+  surefront: 'golden',
+  acceliot: 'dusk',
+  selfbook: 'night',
+  'atomic-jolt': 'predawn',
+  skills: 'firstlight',
+  contact: 'sunrise',
+}
+
+const LINKS: { id: StopId; label: string }[] = [
+  ...companies.map((c) => ({ id: c.id, label: c.name })),
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
+]
+
+// The server has no layout to measure.
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 function Header() {
+  const current = useCurrentStop()
+  const nav = useRef<HTMLElement>(null)
+  // Slide the marker under the current link.
+  useClientLayoutEffect(() => {
+    const place = () => {
+      const link = nav.current!.querySelector<HTMLElement>('[aria-current]')
+      nav.current!.style.setProperty('--marker', link ? `${link.offsetLeft + link.offsetWidth / 2}px` : '-1.5rem')
+    }
+    place()
+    document.fonts.ready.then(place)
+    addEventListener('resize', place)
+    return () => removeEventListener('resize', place)
+  }, [current])
   return (
-    <header className="bar">
+    <header className="bar" data-tone={TONES[current]}>
       <a className="bar-name" href="#top">
         {person.name}
       </a>
-      <nav className="bar-nav" aria-label="Main">
-        {companies.map((c) => (
-          <a key={c.id} href={`#${c.id}`}>
-            {c.name}
+      <nav className="bar-nav" aria-label="Main" ref={nav} data-started={current !== 'top'}>
+        {LINKS.map(({ id, label }) => (
+          <a key={id} href={`#${id}`} aria-current={id === current ? 'true' : undefined}>
+            {label}
           </a>
         ))}
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
       </nav>
       <a className="bar-resume" href={person.resume}>
         Resume
@@ -49,11 +80,26 @@ function Hero() {
   )
 }
 
-const TONES: Record<string, string> = {
-  surefront: 'golden',
-  acceliot: 'dusk',
-  selfbook: 'night',
-  'atomic-jolt': 'predawn',
+/** Before and after. The old number is struck out as it scrolls into view. */
+function Metric({ metric }: { metric: Company['metric'] }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([e]) => e.isIntersecting && setSeen(true), { rootMargin: '0px 0px -22% 0px' })
+    observer.observe(ref.current!)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <p className="metric" ref={ref} data-seen={seen}>
+      <span className="sr-only">From </span>
+      <span className="metric-from">{metric.from}</span>
+      <span className="sr-only"> to </span>
+      <span className="metric-to">
+        <span>{metric.to}</span>
+      </span>{' '}
+      <span className="metric-label">{metric.label}</span>
+    </p>
+  )
 }
 
 function CompanyStop({ company: c }: { company: Company }) {
@@ -69,13 +115,7 @@ function CompanyStop({ company: c }: { company: Company }) {
           </p>
           <p className="summary">{c.summary}</p>
         </div>
-        <p className="metric">
-          <span className="sr-only">From </span>
-          <span className="metric-from">{c.metric.from}</span>
-          <span className="sr-only"> to </span>
-          <span className="metric-to">{c.metric.to}</span>{' '}
-          <span className="metric-label">{c.metric.label}</span>
-        </p>
+        <Metric metric={c.metric} />
         <ul className="points">
           {c.points.map((p) => (
             <li key={p}>{p}</li>

@@ -102,7 +102,7 @@ a {
 
 /* Header */
 .bar {
-  position: absolute;
+  position: fixed;
   z-index: 10;
   inset: 0 0 auto;
   height: var(--bar);
@@ -110,8 +110,12 @@ a {
   display: flex;
   align-items: center;
   gap: 2rem;
-  color: #12203a;
+  color: var(--ink);
+  background: var(--sky);
   font-size: 0.9375rem;
+  transition:
+    color 300ms,
+    background-color 300ms;
 }
 .bar a {
   text-decoration: none;
@@ -126,9 +130,29 @@ a {
   font-stretch: 112%;
 }
 .bar-nav {
+  position: relative;
   margin-left: auto;
   display: flex;
   gap: 1.75rem;
+}
+/* A small sun that travels along the day. */
+.bar-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 0.1rem;
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  transform: translateX(var(--marker, -1.5rem));
+  transition:
+    transform 600ms cubic-bezier(0.3, 0.8, 0.3, 1),
+    opacity 300ms;
+}
+.bar-nav[data-started='true']::after {
+  opacity: 1;
 }
 .bar .bar-resume {
   font-weight: 700;
@@ -271,6 +295,9 @@ h1 span {
   letter-spacing: -0.035em;
   white-space: nowrap;
 }
+.metric-to > span {
+  display: inline-block;
+}
 .metric-label {
   font-weight: 560;
 }
@@ -381,6 +408,11 @@ h1 span {
 [data-scene='live'] .stop {
   background: none;
 }
+[data-scene='live'] .bar {
+  background: linear-gradient(var(--haze) 45%, color-mix(in srgb, var(--haze) 0%, transparent));
+  height: calc(var(--bar) + 1rem);
+  padding-bottom: 1rem;
+}
 [data-motion='full'] .hero {
   min-height: 170svh;
 }
@@ -406,4 +438,120 @@ h1 span {
 }
 [data-motion='full'] .contact {
   min-height: 160svh;
+}
+
+/* The old number is struck out, then the new one rises in. */
+[data-motion='full'] .metric-from::after {
+  transition: transform 450ms cubic-bezier(0.6, 0, 0.2, 1) 150ms;
+}
+[data-motion='full'] .metric-to {
+  overflow: clip;
+  overflow-clip-margin: 0.05em;
+}
+[data-motion='full'] .metric-to > span {
+  transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1) 480ms;
+}
+[data-motion='full'] [data-seen='false'] .metric-from::after {
+  transform: scaleX(0);
+}
+[data-motion='full'] [data-seen='false'] .metric-to > span {
+  transform: translateY(115%);
+}
+
+/* Company names widen into place as they arrive. */
+@supports (animation-timeline: view()) {
+  [data-motion='full'] .company h2 {
+    animation: widen linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
+  }
+}
+@keyframes widen {
+  from {
+    font-stretch: 62%;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Narrow screens: the scene sits low, so the haze comes from the top and captions carry their own backing. */
+@media (max-width: 60rem) {
+  .world::after {
+    background: linear-gradient(
+      var(--haze) 0%,
+      color-mix(in srgb, var(--haze) 90%, transparent) 38%,
+      transparent 60%
+    );
+  }
+  .company :is(.opening, .metric, .points li, .stack) {
+    background: color-mix(in srgb, var(--sky) 90%, transparent);
+    margin-inline: -0.75rem;
+    padding: 0.75rem;
+  }
+  [data-motion='full'] .points {
+    gap: 38vh;
+    font-size: 1.15em;
+  }
+  [data-motion='full'] :is(.metric, .points) {
+    margin-top: 38vh;
+  }
+}
+
+/* Without the 3D, each section shows a still of its scene. */
+:root:not([data-motion='full']) .stop {
+  background: var(--sky);
+  clip-path: inset(0);
+}
+:root:not([data-motion='full']) .stop::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: center / cover no-repeat;
+}
+:root:not([data-motion='full']) .stop {
+  isolation: isolate;
+}
+:root:not([data-motion='full']) #top::before {
+  background-image: url('/stills/top-wide.jpg');
+}
+:root:not([data-motion='full']) #surefront::before {
+  background-image: url('/stills/surefront-wide.jpg');
+}
+:root:not([data-motion='full']) #acceliot::before {
+  background-image: url('/stills/acceliot-wide.jpg');
+}
+:root:not([data-motion='full']) #selfbook::before {
+  background-image: url('/stills/selfbook-wide.jpg');
+}
+:root:not([data-motion='full']) #atomic-jolt::before {
+  background-image: url('/stills/atomic-jolt-wide.jpg');
+}
+:root:not([data-motion='full']) #skills::before {
+  background-image: url('/stills/skills-wide.jpg');
+}
+:root:not([data-motion='full']) #contact::before {
+  background-image: url('/stills/contact-wide.jpg');
+}
+@media (max-width: 60rem) {
+  :root:not([data-motion='full']) #top::before {
+    background-image: url('/stills/top-tall.jpg');
+  }
+  :root:not([data-motion='full']) #surefront::before {
+    background-image: url('/stills/surefront-tall.jpg');
+  }
+  :root:not([data-motion='full']) #acceliot::before {
+    background-image: url('/stills/acceliot-tall.jpg');
+  }
+  :root:not([data-motion='full']) #selfbook::before {
+    background-image: url('/stills/selfbook-tall.jpg');
+  }
+  :root:not([data-motion='full']) #atomic-jolt::before {
+    background-image: url('/stills/atomic-jolt-tall.jpg');
+  }
+  :root:not([data-motion='full']) #skills::before {
+    background-image: url('/stills/skills-tall.jpg');
+  }
+  :root:not([data-motion='full']) #contact::before {
+    background-image: url('/stills/contact-tall.jpg');
+  }
 }

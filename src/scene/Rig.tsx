@@ -53,9 +53,14 @@ const skyFragment = /* glsl */ `
 `
 
 /** Scroll, camera, sky, sun and ground: everything that changes with the time of day. */
-export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => void }) {
-  const { scene, invalidate, size, gl } = useThree()
-  const haze = gl.domElement.closest<HTMLElement>('.world')!
+export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolean; onReady: () => void }) {
+  const { scene, invalidate, size, gl, setDpr } = useThree()
+  // The page tints its haze and header with the current sky.
+  const tinted = useMemo(
+    () => [gl.domElement.closest<HTMLElement>('.world')!, document.querySelector<HTMLElement>('.bar')!],
+    [gl],
+  )
+  const pointer = useRef({ x: 0, y: 0, easedX: 0, easedY: 0 })
   const camera = useThree((s) => s.camera) as PerspectiveCamera
   const sun = useRef<DirectionalLight>(null)
   const fill = useRef<HemisphereLight>(null)
@@ -64,9 +69,22 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
   const disc = useRef<Mesh>(null)
   const uniforms = useMemo(() => ({ uSky: { value: new Color() }, uHorizon: { value: new Color() } }), [])
   const frames = useRef(0)
+  const pace = useRef({ frames: 0, total: 0, done: false })
   const wide = size.width > 960
 
   useEffect(() => connectScroll(invalidate), [invalidate])
+
+  // The view leans slightly toward the cursor.
+  useEffect(() => {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    const lean = (e: PointerEvent) => {
+      pointer.current.x = e.clientX / innerWidth - 0.5
+      pointer.current.y = e.clientY / innerHeight - 0.5
+      invalidate()
+    }
+    addEventListener('pointermove', lean, { passive: true })
+    return () => removeEventListener('pointermove', lean)
+  }, [invalidate])
 
   useEffect(() => {
     scene.fog = new Fog('#fff', 34, 92)
@@ -86,7 +104,20 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
   }, [camera, size, wide, invalidate])
 
   useFrame((_, delta) => {
-    const moving = advance(Math.min(delta, 1 / 30), frames.current === 0)
+    // If continuous motion runs slowly, trade sharpness for smoothness, once.
+    const p = pace.current
+    if (!p.done && delta < 0.25 && frames.current > 20) {
+      p.total += delta
+      if (++p.frames === 45) {
+        if (p.total / p.frames > 1 / 42) {
+          setDpr(1)
+          p.done = true
+        }
+        p.frames = p.total = 0
+      }
+    }
+
+    let moving = advance(Math.min(delta, 1 / 30), frames.current === 0)
     const position = journey.position
     const stop = Math.min(Math.floor(position), shots.length - 2)
     const t = smooth(position - stop)
@@ -99,6 +130,14 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
       look.lerp(nextLook, t)
       eye.y += Math.sin(Math.PI * t) * 5
     }
+    const lean = pointer.current
+    const ease = 1 - Math.exp(-Math.min(delta, 1 / 30) * 5)
+    lean.easedX += (lean.x - lean.easedX) * ease
+    lean.easedY += (lean.y - lean.easedY) * ease
+    if (Math.abs(lean.x - lean.easedX) + Math.abs(lean.y - lean.easedY) > 0.002) moving = true
+    eye.x += lean.easedX * 1.6
+    eye.y -= lean.easedY * 0.8
+
     camera.position.copy(eye)
     camera.lookAt(look)
 
@@ -122,7 +161,8 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
     fill.current!.groundColor.copy(light.ground).lerp(WHITE, 0.2)
     fill.current!.intensity = light.fill
 
-    haze.style.setProperty('--haze', light.sky.getStyle())
+    const tint = light.sky.getStyle()
+    for (const el of tinted) el.style.setProperty('--haze', tint)
 
     const d = disc.current!
     d.visible = light.discSize > 0.2
@@ -141,7 +181,7 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
       <directionalLight
         ref={sun}
         castShadow={shadows}
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.05}
         shadow-camera-left={-30}
