@@ -1,0 +1,354 @@
+/* One day of light. Each stop owns a sky, a ground and an ink color. */
+[data-tone='day'] {
+  --sky: #a9c4d0;
+  --ground: #cdb998;
+  --ink: #12203a;
+  --soft: #23344f;
+}
+[data-tone='golden'] {
+  --sky: #f0a95b;
+  --ground: #d98a45;
+  --ink: #2b1207;
+  --soft: #45200d;
+}
+[data-tone='dusk'] {
+  --sky: #3c4a73;
+  --ground: #333a60;
+  --ink: #fff3e2;
+  --soft: #dfe0ee;
+}
+[data-tone='night'] {
+  --sky: #0c1630;
+  --ground: #131f3d;
+  --ink: #ffeccb;
+  --soft: #c9d2e8;
+}
+[data-tone='predawn'] {
+  --sky: #1a4152;
+  --ground: #214c58;
+  --ink: #f2f7ee;
+  --soft: #cfe1df;
+}
+[data-tone='firstlight'] {
+  --sky: #35616b;
+  --ground: #2d5560;
+  --ink: #fff8ea;
+  --soft: #e4eeea;
+}
+[data-tone='sunrise'] {
+  --sky: #f6b18f;
+  --ground: #dd9674;
+  --ink: #31102a;
+  --soft: #4c2140;
+}
+
+:root {
+  --signal: #e8502e;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --bar: 4rem;
+  font-family: 'Archivo Variable', 'Arial', sans-serif;
+  font-size: clamp(1rem, 0.94rem + 0.28vw, 1.1875rem);
+  line-height: 1.55;
+  scroll-padding-top: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #a9c4d0;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: inherit;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+.skip {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #12203a;
+  color: #fff;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+
+/* Header */
+.bar {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: var(--bar);
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  color: #12203a;
+  font-size: 0.9375rem;
+}
+.bar a {
+  text-decoration: none;
+  padding-block: 0.75rem;
+}
+.bar a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+.bar-name {
+  font-weight: 700;
+  font-stretch: 112%;
+}
+.bar-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 1.75rem;
+}
+.bar .bar-resume {
+  font-weight: 700;
+}
+
+/* Shared section type */
+.stop {
+  position: relative;
+  color: var(--ink);
+  background: linear-gradient(var(--sky) 55%, var(--ground));
+  padding-inline: var(--gutter);
+}
+h1,
+h2 {
+  font-stretch: 125%;
+  font-weight: 780;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.role {
+  color: var(--soft);
+  font-weight: 560;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+.button {
+  display: inline-block;
+  padding: 0.9rem 1.5rem;
+  background: var(--ink);
+  color: var(--sky);
+  font-weight: 680;
+  text-decoration: none;
+  transition: transform 160ms ease-out;
+}
+.button:hover {
+  transform: translateY(-3px);
+}
+.button:active {
+  transform: none;
+}
+.text-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0.75rem 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.text-link:hover {
+  text-decoration-thickness: 3px;
+}
+
+/* Hero */
+.hero {
+  min-height: 100svh;
+  padding-top: calc(var(--bar) + 5vh);
+  padding-bottom: 4rem;
+}
+h1 {
+  font-size: clamp(3.25rem, 11.2vw, 11.5rem);
+  margin-left: -0.05em;
+}
+h1 span {
+  display: block;
+}
+.promise {
+  margin-top: 1.75rem;
+  font-size: clamp(1.4rem, 2.2vw, 2.15rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.hero .role {
+  margin-top: 0.6rem;
+}
+.intro {
+  margin-top: 1rem;
+  max-width: 34rem;
+}
+.hero .actions {
+  margin-top: 1.75rem;
+}
+
+/* Companies */
+.company {
+  padding-block: 16vh;
+}
+.column {
+  max-width: 35rem;
+}
+.company h2 {
+  font-size: clamp(2.75rem, 6.6vw, 6.75rem);
+  margin-left: -0.04em;
+  white-space: nowrap;
+}
+.company .role {
+  margin-top: 1.25rem;
+}
+.summary {
+  margin-top: 1.25rem;
+  font-size: 1.25em;
+  line-height: 1.42;
+  font-weight: 500;
+}
+.metric {
+  margin-top: 4rem;
+}
+.metric-from {
+  display: block;
+  width: fit-content;
+  position: relative;
+  font-size: clamp(1.4rem, 2.4vw, 2.25rem);
+  font-weight: 480;
+  line-height: 1.1;
+}
+.metric-from::after {
+  content: '';
+  position: absolute;
+  inset: 52% -0.25em auto;
+  height: 0.09em;
+  background: currentColor;
+  transform-origin: left;
+}
+.metric-to {
+  display: block;
+  font-size: clamp(2.6rem, 5.4vw, 5.5rem);
+  font-stretch: 112%;
+  font-weight: 760;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.metric-label {
+  font-weight: 560;
+}
+.points {
+  list-style: none;
+  margin-top: 4rem;
+  display: grid;
+  gap: 1.75rem;
+}
+.stack {
+  margin-top: 3rem;
+  color: var(--soft);
+}
+
+/* Skills */
+.skills {
+  padding-block: 18vh;
+}
+.wide {
+  max-width: 68rem;
+}
+.skills h2 {
+  font-size: clamp(2.4rem, 5vw, 5rem);
+}
+.skills dl {
+  margin-top: 3rem;
+}
+.skills dl > div {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) 3fr;
+  gap: 0.25rem 2rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.skills dt {
+  font-weight: 700;
+}
+
+/* Contact */
+.contact {
+  min-height: 100svh;
+  padding-top: 18vh;
+  padding-bottom: 5rem;
+}
+.contact h2 {
+  font-size: clamp(2.6rem, 6.4vw, 6.5rem);
+  max-width: 11ch;
+}
+.contact .intro {
+  margin-top: 1.75rem;
+}
+.email {
+  margin-top: 2rem;
+  font-size: clamp(1.15rem, 2.4vw, 2.1rem);
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+.email a {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.contact .actions {
+  margin-top: 1.5rem;
+}
+.copy-status:empty {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .bar-nav {
+    display: none;
+  }
+  .bar-resume {
+    margin-left: auto;
+  }
+}
+@media (max-width: 40rem) {
+  .skills dl > div {
+    grid-template-columns: 1fr;
+  }
+}
