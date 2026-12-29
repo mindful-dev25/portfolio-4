@@ -62,3 +62,11 @@ test('without 3D the towers are on the page and still answer', async ({ page }) 
   await page.getByRole('button', { name: 'Jest' }).click()
   await expect(page.locator('.towers')).toContainText('More than 600 shared tests')
 })
+
+test('a direct link to the section lands on it', async ({ page }) => {
+  await page.goto('/#skills')
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 15_000 })
+  await page.waitForTimeout(800)
+  const top = await page.evaluate(() => document.getElementById('skills')!.getBoundingClientRect().top)
+  expect(Math.abs(top)).toBeLessThan(5)
+})

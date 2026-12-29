@@ -449,6 +449,10 @@ h1 span {
     transparent 70%
   );
 }
+/* Nothing scrolls under the header here, so it needs no backing. */
+[data-scene='live'] .bar[data-tone='firstlight'] {
+  background: none;
+}
 /* The full city fills the screen, so the side haze steps aside. */
 .world::after {
   opacity: calc(1 - var(--city, 0));
