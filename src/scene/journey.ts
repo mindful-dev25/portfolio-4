@@ -37,7 +37,9 @@ export function connectScroll(onScroll: () => void) {
           arrivals[i] = self.progress
           onScroll()
         }
-        ScrollTrigger.create({ trigger, start: 'top 90%', end: 'top 15%', onUpdate: write, onRefresh: write })
+        // Contact brightens the sky, so it finishes before its dark text is far up the page.
+        const end = i === COUNT - 1 ? 'top 48%' : 'top 15%'
+        ScrollTrigger.create({ trigger, start: 'top 90%', end, onUpdate: write, onRefresh: write })
       }
       const write = (self: ScrollTrigger) => {
         stories[i] = i === 0 ? INTRO + (1 - INTRO) * self.progress : self.progress

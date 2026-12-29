@@ -2,6 +2,7 @@ import { Canvas } from '@react-three/fiber'
 import { Actors } from './Actors'
 import { BlockPool } from './BlockPool'
 import { Rig } from './Rig'
+import { SkillCity } from './SkillCity'
 
 /** The whole 3D journey, drawn behind the page. */
 export default function World({ onReady }: { onReady: () => void }) {
@@ -20,6 +21,7 @@ export default function World({ onReady }: { onReady: () => void }) {
         <BlockPool kind="solid" shadows />
         <BlockPool kind="lit" shadows={false} />
         <Actors />
+        <SkillCity />
       </Canvas>
     </div>
   )

@@ -11,6 +11,7 @@ lot at sunrise.
 | Acceliot | Warehouse aisle, dusk | A scan pulse lights RFID tags, drops offline, then syncs |
 | Selfbook | Hotel street, night | 15 hotels light up one by one |
 | Atomic Jolt | Campus, before dawn | Six buildings rise from one shared set of blocks |
+| Skills | City of six labeled towers, first light | Each tower lights in turn and shows one real result |
 | Contact | Empty lot, sunrise | The camera settles |
 
 ## Approach

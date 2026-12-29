@@ -21,7 +21,8 @@ npm run dev
 
 ## Change it
 
-- **Words, links, skills:** `src/content.ts`
+- **Words and links:** `src/content.ts`
+- **Skills and their results:** `src/skills.ts`. Each skill becomes a block in the city
 - **Colors through the day:** `src/scene/daylight.ts` for the 3D, the top of `src/styles.css` for the page. Keep the two sky colors equal.
 - **Scenes:** `src/scene/stops/`. Each file returns a list of blocks.
 - **Camera:** `shots` in `src/scene/stops/index.ts`

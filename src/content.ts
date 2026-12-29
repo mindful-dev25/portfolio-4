@@ -101,15 +101,6 @@ export const companies: Company[] = [
   },
 ]
 
-export const skills: { group: string; items: string }[] = [
-  { group: 'AI', items: 'Claude, LangGraph, RAG, MCP, LangSmith, model routing' },
-  { group: 'Backend', items: 'C#, ASP.NET Core Web API, .NET 8, EF Core, Python, Django, Django REST Framework' },
-  { group: 'Web', items: 'TypeScript, JavaScript, React 19, MUI, Vite, TanStack Query, Redux' },
-  { group: 'Mobile', items: '.NET MAUI, Xamarin.Forms, XAML, MVVM, App Store Connect, Google Play Console' },
-  { group: 'Data and cloud', items: 'SQL Server, Azure SQL, PostgreSQL, Azure, AWS, Docker' },
-  { group: 'Testing and delivery', items: 'xUnit, Jest, Playwright, Azure DevOps, GitHub Actions' },
-]
-
 export const education = {
   school: 'University of San Francisco',
   degree: 'Bachelor of Science, Computer Science',

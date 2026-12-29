@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Scenery } from './Scenery'
-import { companies, education, person, skills, type Company, type StopId } from './content'
+import { companies, person, type Company, type StopId } from './content'
+import { Skills } from './SkillsSection'
 import { useCurrentStop } from './useCurrentStop'
 
 const TONES: Record<StopId, string> = {
@@ -122,30 +123,6 @@ function CompanyStop({ company: c }: { company: Company }) {
           ))}
         </ul>
         <p className="stack">Built with {c.stack}.</p>
-      </div>
-    </section>
-  )
-}
-
-function Skills() {
-  return (
-    <section id="skills" className="stop skills" data-tone="firstlight" aria-labelledby="skills-title">
-      <div className="wide">
-        <h2 id="skills-title">What I work with</h2>
-        <dl>
-          {skills.map((s) => (
-            <div key={s.group}>
-              <dt>{s.group}</dt>
-              <dd>{s.items}</dd>
-            </div>
-          ))}
-          <div>
-            <dt>Education</dt>
-            <dd>
-              {education.degree}, {education.school}, {education.dates}
-            </dd>
-          </div>
-        </dl>
       </div>
     </section>
   )

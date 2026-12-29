@@ -27,7 +27,7 @@ const LIGHTS: Light[] = [
   // Before dawn
   { sky: '#1a4152', horizon: '#3b6b70', ground: '#28535c', sun: '#cfeee4', sunPower: 1.8, fill: 2.3, from: [-8, 11, 5], disc: [0.6, -0.1, -1], discSize: 0 },
   // First light
-  { sky: '#2f5963', horizon: '#41696f', ground: '#325c64', sun: '#ffe0c0', sunPower: 1.4, fill: 2.2, from: [9, 6, -4], disc: [0.5, -0.12, -1], discSize: 8 },
+  { sky: '#2f5963', horizon: '#41696f', ground: '#325c64', sun: '#ffe0c0', sunPower: 2.3, fill: 2.7, from: [-7, 9, 11], disc: [0.5, -0.12, -1], discSize: 8 },
   // Sunrise
   { sky: '#f6b18f', horizon: '#ffdcae', ground: '#dd9674', sun: '#fff0cf', sunPower: 2.3, fill: 2.5, from: [9, 6, -9], disc: [0.5, 0.13, -1], discSize: 12 },
 ]

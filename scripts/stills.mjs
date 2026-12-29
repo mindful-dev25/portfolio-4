@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
 const URL = process.env.STILLS_URL ?? 'http://127.0.0.1:4173/'
-const STILLS = { top: 1, surefront: 0.75, acceliot: 0.5, selfbook: 0.9, 'atomic-jolt': 0.95, skills: 0.3, contact: 1 }
+const STILLS = { top: 1, surefront: 0.75, acceliot: 0.5, selfbook: 0.9, 'atomic-jolt': 0.95, contact: 1 }
 const SIZES = {
   wide: { viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 },
   tall: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },

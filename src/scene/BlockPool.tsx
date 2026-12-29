@@ -1,9 +1,12 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { DynamicDrawUsage, InstancedBufferAttribute, type InstancedMesh } from 'three'
+import { Color, DynamicDrawUsage, InstancedBufferAttribute, type InstancedMesh } from 'three'
+import { blocks as skillBlocks } from '../skills'
 import { pack, seeded, smooth, STRIDE, type Packed } from './blocks'
+import { cityLight, popOut } from './cityLight'
 import { journey } from './journey'
 import { layouts, SPACING } from './stops'
+import { CITY } from './stops/city'
 
 interface Pools {
   count: number
@@ -27,6 +30,22 @@ function usePool(kind: 'solid' | 'lit'): Pools {
 // Scratch space for one block: x y z, w h d, turn, r g b
 const A = new Float32Array(10)
 const B = new Float32Array(10)
+
+const SHOWN = new Color('#ffe3a1')
+const CHOSEN = new Color('#ff8a5c')
+
+/** Light up a skill block according to the tour and the visitor's choice. */
+function lightSkill(out: Float32Array, i: number) {
+  const shown = cityLight.tower[skillBlocks[i].tower]
+  const chosen = cityLight.block[i]
+  out[2] += popOut(i)
+  out[7] += (SHOWN.r - out[7]) * shown
+  out[8] += (SHOWN.g - out[8]) * shown
+  out[9] += (SHOWN.b - out[9]) * shown
+  out[7] += (CHOSEN.r - out[7]) * chosen
+  out[8] += (CHOSEN.g - out[8]) * chosen
+  out[9] += (CHOSEN.b - out[9]) * chosen
+}
 
 /** Resolve one block at one stop, given how far that stop's story has played. */
 function resolve(out: Float32Array, { data, unlit }: Packed, i: number, stop: number, story: number) {
@@ -68,7 +87,7 @@ export function BlockPool({ kind, shadows }: { kind: 'solid' | 'lit'; shadows: b
     const stop = Math.min(Math.floor(journey.position), layouts.length - 2)
     const travel = journey.position - stop
     const [storyA, storyB] = [journey.story[stop], journey.story[stop + 1]]
-    const key = `${journey.position}|${storyA}|${storyB}`
+    const key = `${journey.position}|${storyA}|${storyB}|${cityLight.version}`
     if (key === last.current) return
     last.current = key
 
@@ -79,9 +98,12 @@ export function BlockPool({ kind, shadows }: { kind: 'solid' | 'lit'; shadows: b
     for (let i = 0; i < pool.count; i++) {
       const delay = pool.delays[i]
       const t = smooth((travel - delay) / 0.55)
+      const isSkill = kind === 'solid' && i < skillBlocks.length
       resolve(A, from, i, stop, storyA)
+      if (isSkill && stop === CITY) lightSkill(A, i)
       if (t > 0) {
         resolve(B, to, i, stop + 1, storyB)
+        if (isSkill && stop + 1 === CITY) lightSkill(B, i)
         for (let k = 0; k < 10; k++) A[k] += (B[k] - A[k]) * t
         const flight = Math.sin(Math.PI * t)
         A[1] += flight * (3 + delay * 22)
