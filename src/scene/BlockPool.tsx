@@ -37,9 +37,10 @@ function resolve(out: Float32Array, { data, unlit }: Packed, i: number, stop: nu
   out[0] = data[o] + stop * SPACING + data[o + 9] * away
   out[1] = data[o + 1] + data[o + 10] * away
   out[2] = data[o + 2] + data[o + 11] * away
-  out[3] = data[o + 3]
-  out[4] = data[o + 4] * (grow ? Math.max(p, 0.0001) : 1)
-  out[5] = data[o + 5]
+  const size = grow === 2 ? Math.min(1, p * 4) : 1
+  out[3] = data[o + 3] * size
+  out[4] = data[o + 4] * (grow === 1 ? p : size)
+  out[5] = data[o + 5] * size
   out[6] = data[o + 6]
   const dark = data[o + 16] ? away : 0
   for (let c = 0; c < 3; c++) out[7 + c] = data[o + 13 + c] * (1 - dark) + unlit[i * 3 + c] * dark

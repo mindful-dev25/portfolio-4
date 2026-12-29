@@ -17,6 +17,7 @@ import { setDaylight } from './daylight'
 import { advance, connectScroll, journey } from './journey'
 import { shots, SPACING } from './stops'
 
+const WHITE = new Color('#fff')
 const eye = new Vector3()
 const look = new Vector3()
 const nextEye = new Vector3()
@@ -78,7 +79,7 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
   useEffect(() => {
     const { width, height } = size
     camera.fov = 34
-    if (wide) camera.setViewOffset(width, height, -width * 0.19, 0, width, height)
+    if (wide) camera.setViewOffset(width, height, -width * 0.17, 0, width, height)
     else camera.setViewOffset(width, height, 0, -height * 0.2, width, height)
     camera.updateProjectionMatrix()
     invalidate()
@@ -117,8 +118,8 @@ export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => voi
     s.target.position.set(centerX, 0, 0)
     s.target.updateMatrixWorld()
     s.position.copy(light.from).multiplyScalar(45).add(s.target.position)
-    fill.current!.color.copy(light.horizon)
-    fill.current!.groundColor.copy(light.ground)
+    fill.current!.color.copy(light.horizon).lerp(WHITE, 0.45)
+    fill.current!.groundColor.copy(light.ground).lerp(WHITE, 0.2)
     fill.current!.intensity = light.fill
 
     haze.style.setProperty('--haze', light.sky.getStyle())

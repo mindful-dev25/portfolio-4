@@ -1,4 +1,5 @@
 import { Canvas } from '@react-three/fiber'
+import { Actors } from './Actors'
 import { BlockPool } from './BlockPool'
 import { Rig } from './Rig'
 
@@ -17,6 +18,7 @@ export default function World({ onReady }: { onReady: () => void }) {
         <Rig shadows onReady={onReady} />
         <BlockPool kind="solid" shadows />
         <BlockPool kind="lit" shadows={false} />
+        <Actors />
       </Canvas>
     </div>
   )

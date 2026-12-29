@@ -15,6 +15,8 @@ export interface Block {
   via?: Vec3
   /** Grow up from the ground instead of moving in. */
   grow?: boolean
+  /** Stay invisible until its moment, then scale up on the way in. */
+  fromNothing?: boolean
   /** Color before it arrives. Only used by lit blocks. */
   unlit?: string
 }
@@ -42,7 +44,7 @@ export const smooth = (t: number) => {
 
 /** Numbers per block in a packed layout. */
 export const STRIDE = 17
-// 0-2 at, 3-5 size, 6 turn, 7-8 when, 9-11 via, 12 grow, 13-15 color, 16 has unlit color
+// 0-2 at, 3-5 size, 6 turn, 7-8 when, 9-11 via, 12 grow (1) or from nothing (2), 13-15 color, 16 has unlit color
 
 export interface Packed {
   data: Float32Array
@@ -70,7 +72,7 @@ export function pack(blocks: Block[], count: number): Packed {
     data[o + 6] = b.turn ?? 0
     data.set(b.when ?? [-1, 0], o + 7)
     data.set(b.via ?? [0, 0, 0], o + 9)
-    data[o + 12] = b.grow ? 1 : 0
+    data[o + 12] = b.grow ? 1 : b.fromNothing ? 2 : 0
     color.set(b.color)
     data.set([color.r, color.g, color.b], o + 13)
     if (b.unlit) {

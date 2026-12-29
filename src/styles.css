@@ -370,9 +370,9 @@ h1 span {
   background: linear-gradient(
     90deg,
     var(--haze) 0%,
-    color-mix(in srgb, var(--haze) 88%, transparent) 28%,
-    color-mix(in srgb, var(--haze) 55%, transparent) 44%,
-    transparent 64%
+    color-mix(in srgb, var(--haze) 90%, transparent) 34%,
+    color-mix(in srgb, var(--haze) 62%, transparent) 48%,
+    transparent 68%
   );
 }
 [data-scene='live'] .world {
@@ -395,7 +395,11 @@ h1 span {
   margin-top: 30vh;
 }
 [data-motion='full'] .points {
-  gap: 22vh;
+  max-width: 25em;
+  gap: 24vh;
+  font-size: 1.3em;
+  line-height: 1.42;
+  font-weight: 500;
 }
 [data-motion='full'] .skills {
   padding-block: 30vh 45vh;
