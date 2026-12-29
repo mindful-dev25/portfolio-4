@@ -1,0 +1,174 @@
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import {
+  BackSide,
+  Color,
+  Fog,
+  Vector3,
+  type DirectionalLight,
+  type HemisphereLight,
+  type Mesh,
+  type MeshBasicMaterial,
+  type MeshLambertMaterial,
+  type PerspectiveCamera,
+} from 'three'
+import { smooth, type Vec3 } from './blocks'
+import { setDaylight } from './daylight'
+import { advance, connectScroll, journey } from './journey'
+import { shots, SPACING } from './stops'
+
+const eye = new Vector3()
+const look = new Vector3()
+const nextEye = new Vector3()
+const nextLook = new Vector3()
+
+function frameShot(stop: number, outEye: Vector3, outLook: Vector3, pullBack: number) {
+  const { from, to } = shots[stop]
+  const t = journey.story[stop]
+  const mix = (out: Vector3, a: Vec3, b: Vec3) =>
+    out.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+  mix(outLook, from.look, to.look)
+  mix(outEye, from.eye, to.eye).sub(outLook).multiplyScalar(pullBack).add(outLook)
+  outEye.x += stop * SPACING
+  outLook.x += stop * SPACING
+}
+
+const skyVertex = /* glsl */ `
+  varying vec3 vDirection;
+  void main() {
+    vDirection = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+const skyFragment = /* glsl */ `
+  uniform vec3 uSky;
+  uniform vec3 uHorizon;
+  varying vec3 vDirection;
+  void main() {
+    float height = normalize(vDirection).y;
+    gl_FragColor = vec4(mix(uHorizon, uSky, smoothstep(-0.02, 0.26, height)), 1.0);
+    #include <colorspace_fragment>
+  }
+`
+
+/** Scroll, camera, sky, sun and ground: everything that changes with the time of day. */
+export function Rig({ shadows, onReady }: { shadows: boolean; onReady: () => void }) {
+  const { scene, invalidate, size, gl } = useThree()
+  const haze = gl.domElement.closest<HTMLElement>('.world')!
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const sun = useRef<DirectionalLight>(null)
+  const fill = useRef<HemisphereLight>(null)
+  const sky = useRef<Mesh>(null)
+  const ground = useRef<Mesh>(null)
+  const disc = useRef<Mesh>(null)
+  const uniforms = useMemo(() => ({ uSky: { value: new Color() }, uHorizon: { value: new Color() } }), [])
+  const frames = useRef(0)
+  const wide = size.width > 960
+
+  useEffect(() => connectScroll(invalidate), [invalidate])
+
+  useEffect(() => {
+    scene.fog = new Fog('#fff', 34, 92)
+    return () => {
+      scene.fog = null
+    }
+  }, [scene])
+
+  // Leave room for the copy: subject on the right on wide screens, low on narrow ones.
+  useEffect(() => {
+    const { width, height } = size
+    camera.fov = 34
+    if (wide) camera.setViewOffset(width, height, -width * 0.19, 0, width, height)
+    else camera.setViewOffset(width, height, 0, -height * 0.2, width, height)
+    camera.updateProjectionMatrix()
+    invalidate()
+  }, [camera, size, wide, invalidate])
+
+  useFrame((_, delta) => {
+    const moving = advance(Math.min(delta, 1 / 30), frames.current === 0)
+    const position = journey.position
+    const stop = Math.min(Math.floor(position), shots.length - 2)
+    const t = smooth(position - stop)
+    const pullBack = wide ? 1 : Math.min(1.7, Math.max(1, 1.05 / camera.aspect))
+
+    frameShot(stop, eye, look, pullBack)
+    if (t > 0) {
+      frameShot(stop + 1, nextEye, nextLook, pullBack)
+      eye.lerp(nextEye, t)
+      look.lerp(nextLook, t)
+      eye.y += Math.sin(Math.PI * t) * 5
+    }
+    camera.position.copy(eye)
+    camera.lookAt(look)
+
+    const light = setDaylight(position)
+    uniforms.uSky.value.copy(light.sky)
+    uniforms.uHorizon.value.copy(light.horizon)
+    if (scene.fog) scene.fog.color.copy(light.horizon)
+    sky.current!.position.copy(eye)
+
+    const centerX = position * SPACING
+    ground.current!.position.x = centerX
+    ;(ground.current!.material as MeshLambertMaterial).color.copy(light.ground)
+
+    const s = sun.current!
+    s.color.copy(light.sun)
+    s.intensity = light.sunPower
+    s.target.position.set(centerX, 0, 0)
+    s.target.updateMatrixWorld()
+    s.position.copy(light.from).multiplyScalar(45).add(s.target.position)
+    fill.current!.color.copy(light.horizon)
+    fill.current!.groundColor.copy(light.ground)
+    fill.current!.intensity = light.fill
+
+    haze.style.setProperty('--haze', light.sky.getStyle())
+
+    const d = disc.current!
+    d.visible = light.discSize > 0.2
+    d.position.copy(light.disc).multiplyScalar(150).add(eye)
+    d.lookAt(eye)
+    d.scale.setScalar(light.discSize)
+    ;(d.material as MeshBasicMaterial).color.copy(light.sun)
+
+    if (++frames.current === 3) onReady()
+    if (moving || frames.current < 3) invalidate()
+  }, -1)
+
+  return (
+    <>
+      <hemisphereLight ref={fill} />
+      <directionalLight
+        ref={sun}
+        castShadow={shadows}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.05}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={26}
+        shadow-camera-bottom={-26}
+        shadow-camera-near={1}
+        shadow-camera-far={110}
+      />
+      <mesh ref={sky} frustumCulled={false} renderOrder={-2}>
+        <sphereGeometry args={[180, 24, 24]} />
+        <shaderMaterial
+          side={BackSide}
+          depthWrite={false}
+          fog={false}
+          uniforms={uniforms}
+          vertexShader={skyVertex}
+          fragmentShader={skyFragment}
+        />
+      </mesh>
+      <mesh ref={disc} renderOrder={-1}>
+        <circleGeometry args={[1, 48]} />
+        <meshBasicMaterial fog={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={ground} rotation-x={-Math.PI / 2} receiveShadow={shadows}>
+        <planeGeometry args={[500, 500]} />
+        <meshLambertMaterial />
+      </mesh>
+    </>
+  )
+}

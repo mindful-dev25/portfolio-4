@@ -10,6 +10,16 @@
     />
     <meta name="theme-color" content="#a9c4d0" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Reserve room for the 3D journey before first paint, so the layout never jumps.
+      try {
+        if (
+          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          document.createElement('canvas').getContext('webgl2')
+        )
+          document.documentElement.dataset.motion = 'full'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"><!--app--></div>

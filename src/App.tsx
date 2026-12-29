@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Scenery } from './Scenery'
 import { companies, education, person, skills, type Company } from './content'
 
 function Header() {
@@ -163,6 +164,7 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <Scenery />
       <Header />
       <main id="main">
         <Hero />

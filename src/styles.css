@@ -352,3 +352,54 @@ h1 span {
     grid-template-columns: 1fr;
   }
 }
+
+/* 3D journey. data-motion reserves the space, data-scene marks the first drawn frame. */
+.world {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+/* Haze in the color of the sky keeps the copy readable over any scene. */
+.world::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--haze) 0%,
+    color-mix(in srgb, var(--haze) 88%, transparent) 28%,
+    color-mix(in srgb, var(--haze) 55%, transparent) 44%,
+    transparent 64%
+  );
+}
+[data-scene='live'] .world {
+  opacity: 1;
+}
+[data-scene='live'] .stop {
+  background: none;
+}
+[data-motion='full'] .hero {
+  min-height: 170svh;
+}
+[data-motion='full'] :is(.hero-copy, .contact-copy) {
+  position: sticky;
+  top: calc(var(--bar) + 5vh);
+}
+[data-motion='full'] .company {
+  padding-block: 30vh 75vh;
+}
+[data-motion='full'] :is(.metric, .points) {
+  margin-top: 30vh;
+}
+[data-motion='full'] .points {
+  gap: 22vh;
+}
+[data-motion='full'] .skills {
+  padding-block: 30vh 45vh;
+}
+[data-motion='full'] .contact {
+  min-height: 160svh;
+}
