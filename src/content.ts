@@ -90,10 +90,10 @@ export const companies: Company[] = [
     role: 'Early Frontend Engineer',
     dates: 'Mar 2013 to Aug 2018',
     summary:
-      'Universities run their courses on Canvas. I built the tools that plug into it, and the shared parts those tools are made from.',
+      'I built Canvas course tools used at 34 universities, and the shared parts those tools are made from.',
     metric: { from: '2 weeks', to: '2 days', label: 'to set up a new app' },
     points: [
-      'A shared component library and starter kit gave every new product the same foundation. Six products build on it.',
+      'A shared component library and starter kit gave every new product the same foundation. Six products were built on it.',
       'Passed every university accessibility review by bringing key screens up to WCAG 2.0 AA.',
       'Added more than 600 tests to the shared components. Customer-reported UI bugs fell from about 20 a month to 8.',
     ],

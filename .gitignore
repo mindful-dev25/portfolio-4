@@ -7,3 +7,6 @@ playwright-report/
 .env*
 .DS_Store
 .claude/settings.local.json
+
+# Personal files, such as the resume with a phone number. Never publish these.
+/private/

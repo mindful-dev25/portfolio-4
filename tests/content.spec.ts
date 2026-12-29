@@ -56,3 +56,9 @@ test('the resume button is on the first screen, including a phone on its side', 
     expect(box.y + box.height, `at ${width}x${height}`).toBeLessThanOrEqual(height)
   }
 })
+
+test('the public resume is a PDF with no phone number in plain sight', async ({ request }) => {
+  const body = await (await request.get('/victor-thomas-resume.pdf')).body()
+  expect(body.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(body.toString('latin1')).not.toMatch(/tel:|673-8257/)
+})
