@@ -76,3 +76,19 @@ test('stills load only when the 3D is off', async ({ page }) => {
   await page.reload()
   await expect.poll(() => stills.length).toBeGreaterThan(0)
 })
+
+test('at 5 frames per second the scene still keeps up with the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = (run) => window.setTimeout(() => run(performance.now()), 200)
+  })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-scene', 'live', { timeout: 15_000 })
+  await page.evaluate(() => document.getElementById('selfbook')!.scrollIntoView({ behavior: 'instant' }))
+  // The haze takes its color from the scene, so it shows where the scene has got to. Night is #0c1630.
+  const distance = () =>
+    page.evaluate(() => {
+      const [r, g, b] = document.querySelector<HTMLElement>('.world')!.style.getPropertyValue('--haze').match(/\d+/g)!.map(Number)
+      return Math.abs(r - 12) + Math.abs(g - 22) + Math.abs(b - 48)
+    })
+  await expect.poll(distance, { timeout: 3500 }).toBeLessThan(12)
+})

@@ -47,3 +47,12 @@ test('has no automatically detectable accessibility problems', async ({ page }) 
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
 })
+
+test('the resume button is on the first screen, including a phone on its side', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [844, 390], [1024, 768], [1440, 900]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const box = (await page.locator('.hero .button').boundingBox())!
+    expect(box.y + box.height, `at ${width}x${height}`).toBeLessThanOrEqual(height)
+  }
+})

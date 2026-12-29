@@ -12,6 +12,19 @@ const SIZES = {
 
 await mkdir('public/stills', { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] })
+// The link preview image is the finished hero with its copy.
+const card = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+await card.goto(URL)
+await card.waitForSelector('html[data-scene="live"]')
+await card.waitForTimeout(3000)
+await card.addStyleTag({ content: '.bar, .hero .intro, .hero .actions { display: none !important }' })
+await card.evaluate(() => {
+  const e = document.getElementById('top')
+  scrollTo({ top: e.offsetHeight - innerHeight * 1.16, behavior: 'instant' })
+})
+await card.waitForTimeout(1800)
+await card.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 82 })
+
 await Promise.all(
   Object.entries(SIZES).map(async ([size, options]) => {
     const page = await browser.newPage(options)
@@ -33,4 +46,4 @@ await Promise.all(
   }),
 )
 await browser.close()
-console.log('stills written to public/stills')
+console.log('stills and link preview written to public')

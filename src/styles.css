@@ -30,8 +30,8 @@
   --soft: #cfe1df;
 }
 [data-tone='firstlight'] {
-  --sky: #35616b;
-  --ground: #2d5560;
+  --sky: #2f5963;
+  --ground: #2a505a;
   --ink: #fff8ea;
   --soft: #e4eeea;
 }
@@ -397,9 +397,9 @@ h1 span {
   background: linear-gradient(
     90deg,
     var(--haze) 0%,
-    color-mix(in srgb, var(--haze) 90%, transparent) 34%,
-    color-mix(in srgb, var(--haze) 62%, transparent) 48%,
-    transparent 68%
+    color-mix(in srgb, var(--haze) 92%, transparent) 36%,
+    color-mix(in srgb, var(--haze) 74%, transparent) 49%,
+    transparent 70%
   );
 }
 [data-scene='live'] .world {
@@ -434,10 +434,47 @@ h1 span {
   font-weight: 500;
 }
 [data-motion='full'] .skills {
-  padding-block: 30vh 45vh;
+  padding-block: 30vh 85vh;
 }
 [data-motion='full'] .contact {
   min-height: 160svh;
+}
+
+/* Wide screens: the copy keeps to its half. */
+@media (min-aspect-ratio: 1/1) {
+  .column {
+    max-width: min(35rem, 47vw);
+  }
+  .hero-copy .intro {
+    max-width: min(34rem, 47vw);
+  }
+}
+
+/* Short screens, such as a phone on its side: everything in the hero must fit or scroll. */
+@media (max-height: 34rem) and (min-aspect-ratio: 1/1) {
+  h1 {
+    font-size: 18vh;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero .intro {
+    order: 1;
+  }
+  .hero {
+    padding-top: var(--bar);
+  }
+  .promise,
+  .hero .actions {
+    margin-top: 0.75rem;
+  }
+  .hero .intro {
+    margin-top: 0.5rem;
+  }
+  [data-motion='full'] :is(.hero-copy, .contact-copy) {
+    position: static;
+  }
 }
 
 /* The old number is struck out, then the new one rises in. */
@@ -473,8 +510,8 @@ h1 span {
   }
 }
 
-/* Narrow screens: the scene sits low, so the haze comes from the top and captions carry their own backing. */
-@media (max-width: 60rem) {
+/* Tall screens: the scene sits low, so the haze comes from the top and captions carry their own backing. */
+@media (max-aspect-ratio: 1/1) {
   .world::after {
     background: linear-gradient(
       var(--haze) 0%,
@@ -511,6 +548,10 @@ h1 span {
 :root:not([data-motion='full']) .stop {
   isolation: isolate;
 }
+/* These two are composed around their text, so the still scrolls with it. */
+:root:not([data-motion='full']) :is(#top, #contact)::before {
+  position: absolute;
+}
 :root:not([data-motion='full']) #top::before {
   background-image: url('/stills/top-wide.jpg');
 }
@@ -532,7 +573,7 @@ h1 span {
 :root:not([data-motion='full']) #contact::before {
   background-image: url('/stills/contact-wide.jpg');
 }
-@media (max-width: 60rem) {
+@media (max-aspect-ratio: 1/1) {
   :root:not([data-motion='full']) #top::before {
     background-image: url('/stills/top-tall.jpg');
   }

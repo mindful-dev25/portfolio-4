@@ -69,8 +69,10 @@ export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolea
   const disc = useRef<Mesh>(null)
   const uniforms = useMemo(() => ({ uSky: { value: new Color() }, uHorizon: { value: new Color() } }), [])
   const frames = useRef(0)
+  const resting = useRef(true)
   const pace = useRef({ frames: 0, total: 0, done: false })
-  const wide = size.width > 960
+  // Same rule as the aspect-ratio queries in styles.css.
+  const wide = size.width > size.height
 
   useEffect(() => connectScroll(invalidate), [invalidate])
 
@@ -93,7 +95,7 @@ export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolea
     }
   }, [scene])
 
-  // Leave room for the copy: subject on the right on wide screens, low on narrow ones.
+  // Leave room for the copy: subject on the right on wide screens, low on tall ones.
   useEffect(() => {
     const { width, height } = size
     camera.fov = 34
@@ -117,7 +119,9 @@ export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolea
       }
     }
 
-    let moving = advance(Math.min(delta, 1 / 30), frames.current === 0)
+    // Follow real time, so slow devices stay in step with the page. The first frame after a rest starts small.
+    const dt = resting.current ? 1 / 60 : Math.min(delta, 0.5)
+    let moving = advance(dt, frames.current === 0)
     const position = journey.position
     const stop = Math.min(Math.floor(position), shots.length - 2)
     const t = smooth(position - stop)
@@ -131,7 +135,7 @@ export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolea
       eye.y += Math.sin(Math.PI * t) * 5
     }
     const lean = pointer.current
-    const ease = 1 - Math.exp(-Math.min(delta, 1 / 30) * 5)
+    const ease = 1 - Math.exp(-dt * 5)
     lean.easedX += (lean.x - lean.easedX) * ease
     lean.easedY += (lean.y - lean.easedY) * ease
     if (Math.abs(lean.x - lean.easedX) + Math.abs(lean.y - lean.easedY) > 0.002) moving = true
@@ -172,6 +176,7 @@ export function Rig({ shadows, lite, onReady }: { shadows: boolean; lite: boolea
     ;(d.material as MeshBasicMaterial).color.copy(light.sun)
 
     if (++frames.current === 3) onReady()
+    resting.current = !moving
     if (moving || frames.current < 3) invalidate()
   }, -1)
 
